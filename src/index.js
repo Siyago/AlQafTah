@@ -30,6 +30,8 @@ export class Room {
   }
   if(url.pathname==="/ws") {
    if(request.headers.get("Upgrade")!=="websocket") return new Response("WebSocket required",{status:426});
+   const room=await this.state.storage.get("room");const player=room?.players.find(p=>p.id===url.searchParams.get("playerId")&&p.token===url.searchParams.get("token"));
+   if(!player)return new Response("Unauthorized",{status:401});
    const pair=new WebSocketPair();const client=pair[0],server=pair[1];server.accept();
    this.sockets.add(server);server.addEventListener("message",e=>this.onMessage(server,e.data));server.addEventListener("close",()=>this.sockets.delete(server));server.addEventListener("error",()=>this.sockets.delete(server));
    server.send(JSON.stringify({type:"state",state:await this.publicState()}));
