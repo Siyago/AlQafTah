@@ -10,9 +10,9 @@ export default {
    return env.ROOMS.get(id).fetch(new Request("https://room.internal"+url.pathname.replace("/api/rooms/"+code,"")+(url.search||""),request));
   }
   if (url.pathname === "/api/rooms" && request.method === "POST") {
-   const id = env.ROOMS.newUniqueId();
-   const stub = env.ROOMS.get(id);
-   const res = await stub.fetch("https://room.internal/init");
+   const code = roomCode();
+   const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
+   const res = await stub.fetch("https://room.internal/init?code="+code);
    const data = await res.json();
    return json(data,201);
   }
@@ -25,7 +25,7 @@ export class Room {
   const url=new URL(request.url);
   if(url.pathname==="/init") {
    let room=await this.state.storage.get("room");
-   if(!room){room={code:roomCode(),status:"lobby",players:[],round:0,submissions:[],votes:{},createdAt:Date.now()};await this.state.storage.put("room",room);}
+   if(!room){room={code:url.searchParams.get("code")||roomCode(),status:"lobby",players:[],round:0,submissions:[],votes:{},createdAt:Date.now()};await this.state.storage.put("room",room);}
    return json({code:room.code});
   }
   if(url.pathname==="/ws") {
@@ -39,7 +39,7 @@ export class Room {
    let body;try{body=await request.json()}catch{return json({error:"طلب غير صالح"},400);}
    const result=await this.action(body);
    if(result.error)return json({error:result.error},400);
-   await this.broadcast();return json({ok:true});
+   await this.broadcast();return json(result);
   }
   return json({error:"Not found"},404);
  }
