@@ -116,6 +116,7 @@ export class Room {
   } else if(m.action==="vote") {
    if(r.status!=="playing")return {error:"التصويت غير متاح"};
    if(p.id===r.selectedId)return {error:"اللاعب المختار لا يصوّت"};
+   if(r.submissions.length!==r.players.length-1)return {error:"انتظر اكتمال المشاركات قبل التصويت"};
    if(r.votes[p.id])return {error:"سبق وأرسلت تصويتك"};
    if(!r.players.some(x=>x.id===m.guessId)||m.guessId===p.id)return {error:"اختيار غير صالح"};
    r.votes[p.id]=m.guessId;
